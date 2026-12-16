@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Logic Lab · GE 105</title>
+<style>
+:root{color-scheme:light;--navy:#142b3d;--ink:#182f40;--muted:#506477;--paper:#f4f6f8;--white:#fff;--teal:#006a58;--mint:#dff5ec;--line:#dce5eb;--red:#9b302b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2,h3{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(3rem,6.7vw,6rem);margin-bottom:.24em}h2{font-size:clamp(2rem,4.5vw,3.35rem)}h3{font-size:1.24rem}a{color:inherit}
+.shell,main>section,footer{max-width:1200px;margin:auto;padding-inline:clamp(1rem,4vw,2.75rem)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:.9rem}
+.brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:800;text-decoration:none}.brand span{background:var(--teal);color:white;border-radius:.53rem;padding:.12rem .56rem;font-size:1.4rem}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem}nav a{font-size:.9rem;padding:.5rem .67rem;text-decoration:none;border-radius:.45rem;font-weight:650;color:var(--muted)}nav a:hover,nav a[aria-current]{background:var(--mint);color:var(--teal)}
+.hero-wrap{background:radial-gradient(ellipse at 90% 5%,#18564f 0%,transparent 62%),#11283b;color:#fff}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:clamp(1.5rem,5vw,4.5rem);padding-block:clamp(2.55rem,6vw,5.4rem)}
+.hero .eyebrow{color:#9ee9d3}.hero .intro{color:#dbe8ef;max-width:29rem;font-size:1.08rem}.hero .button{background:#aaebd3;border-color:#aaebd3;color:#123e36}.hero .button:hover{background:#d2faea}
+.eyebrow{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;font-weight:760;color:var(--teal);margin-bottom:.85rem}
+.preview-card{border:1px solid #c9f5e548;background:#d4fff314;border-radius:1.2rem;padding:clamp(1rem,3vw,1.65rem);box-shadow:0 20px 50px #091b2c4d}
+.preview-card .formula{background:#0e2637;color:#bbf4d9;font-size:clamp(1.28rem,3vw,1.8rem);padding:.8rem 1rem;margin:.9rem 0}
+.preview-card .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.stat-row div{background:#102b3d;border-radius:.5rem;padding:.55rem .65rem;color:#e4f4ee}.stat-row strong{display:block;color:#a6eccc}.preview-card a{display:inline-block;margin-top:1rem;color:#c6fae5;font-weight:700}
+.section-space{padding-block:clamp(1.8rem,5vw,3.7rem)}.lab-head{max-width:52rem;margin-bottom:1.45rem}
+.cards,.two{display:grid;gap:1rem}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,2.5vw,1.55rem);min-width:0;box-shadow:0 3px 10px #152b3e08}
+.card{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none}.card p{color:var(--muted);flex:1}.card strong{color:var(--teal)}.card:hover{border-color:#65a899;box-shadow:0 7px 20px #143a361a}
+.symbol{display:grid;place-items:center;width:2.8rem;height:2.8rem;background:var(--mint);color:var(--teal);border-radius:.64rem;font-size:1.3rem;margin-bottom:1rem}
+.stack>*+*{margin-top:1rem}.actions,.fields{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:.7rem 0}.fields label{display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+button,.button,input,select{font:inherit;border:1px solid #9eafb9;border-radius:.5rem;padding:.48rem .72rem;background:#fff;color:var(--ink);max-width:100%;min-height:42px}
+button,.button{cursor:pointer;font-weight:730}button:hover{background:var(--mint)}.primary{background:var(--teal);color:#fff;border-color:var(--teal);text-decoration:none;display:inline-block}.primary:hover{background:#005448;color:#fff}
+input[type=number]{width:6rem}input[type=checkbox]{accent-color:var(--teal);width:1.1rem;height:1.1rem;min-height:0}
+:focus-visible{outline:3px solid #ae5a00;outline-offset:3px}fieldset{border:1px solid var(--line);border-radius:.6rem;margin:.65rem 0;padding:.65rem .8rem;min-width:0}legend,summary{font-weight:750}summary{cursor:pointer}
+.scroll{overflow:auto}table{width:100%;border-spacing:0;font-size:.93rem}th,td{text-align:left;padding:.58rem .65rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eef3f7}
+tr.active{background:var(--mint)}tr.diff,.warning{background:#fff0e5}.status,.formula{padding:.7rem .85rem;border-radius:.55rem;background:#edf4f4;overflow-wrap:anywhere;margin:.65rem 0}.formula{font-size:1.12rem;font-weight:750}
+.error{color:var(--red)}.muted{color:var(--muted)}
+.venn{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:.25rem;min-height:165px;padding:1rem .35rem;text-align:center}
+.venn::before,.venn::after{content:"";position:absolute;z-index:-1;width:65%;height:95%;border-radius:50%;border:2px solid #74ad9f;background:#91d6be65}.venn::before{left:0}.venn::after{right:0;background:#8db0d35c;border-color:#759bb9}
+.venn button{background:#fff;margin:0 auto;overflow-wrap:anywhere;font-size:.86rem;padding:.45rem}.venn button[aria-pressed=true]{border:2px solid var(--teal)}.venn span{display:block;font-weight:500}
+.graph{width:100%;height:auto;background:#edf5f1;border-radius:.7rem;display:block}.graph line{stroke:#78938e;stroke-width:3}.graph line.clash{stroke:var(--red);stroke-width:5;stroke-dasharray:8 5}.graph text{fill:var(--navy);font:bold 13px system-ui}.graph circle{stroke:#146b63;stroke-width:2}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}.chips button{font-size:.86rem}.checks label{display:inline-flex;align-items:center;gap:.25rem;margin:.1rem .65rem .1rem 0;min-height:36px;overflow-wrap:anywhere;cursor:pointer}
+footer{padding-block:1.1rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}pre{white-space:pre-wrap;background:#edf3ee;padding:.8rem;border-radius:.5rem}code{overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:760px){.hero,.cards,.two{grid-template-columns:minmax(0,1fr)}.hero{gap:1.4rem}nav a{padding:.42rem .48rem}th,td{padding:.48rem}}
+
+/* Cinematic canvases use the same colours as their accessible lab controls. */
+.hero{grid-template-columns:1fr;padding-block:clamp(2rem,5vw,4rem);gap:1.6rem}
+.hero h1 br{display:none}.hero h1{font-size:clamp(2.85rem,7.5vw,6.5rem)}
+.hero .intro{max-width:48rem;color:#d9e9ee}
+.hero-wrap{background:radial-gradient(ellipse at 80% 10%,#1a5e54 0%,transparent 65%),linear-gradient(155deg,#0a1727,#122c40);overflow:hidden}
+.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.model{color:#f6fbff;background:#152e40;border:1px solid #82d9c44d;border-radius:1rem;overflow:hidden;box-shadow:0 16px 30px #06121f66}
+.model a{display:block;font-weight:740;text-decoration:none;padding:.8rem 1rem;color:#d8fff0}.model a:hover{background:#214a53}
+.scene-frame{background:radial-gradient(ellipse at 50% 45%,#214b56,#0b1b2e 78%);border-radius:.75rem;overflow:hidden;position:relative;margin:.75rem 0}
+.scene-frame canvas{display:block;width:100%;height:clamp(210px,31vw,295px);touch-action:pan-y}
+.scene-frame button{margin:.35rem .65rem .65rem;background:#17374a;border-color:#9abdc5;color:#f2fbff}
+.model canvas{cursor:pointer}.model .scene-frame{margin:0;border-radius:0}.model canvas{height:clamp(120px,15vw,215px)}
+.model-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}.model-controls button{min-height:42px}
+.brand-controls{display:flex;gap:.45rem;flex-wrap:wrap}.brand-controls button{font-size:.85rem;min-height:38px;padding:.3rem .55rem}
+.trace-current{background:#dff5ec;font-weight:700}
+@media(max-width:640px){.model-grid{grid-template-columns:1fr}.model canvas{height:150px}.model a{padding:.7rem .85rem}}
+
+:root{--midnight:#081425;--active-teal:#35D6BD;--electric:#7298FF;--amber:#F4BB74;--warm-ivory:#F8F3E8;--clash-coral:#FF7770}
+main{position:relative;isolation:isolate}
+.ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#edf2f5}
+.ambient::before,.hero-wrap::before{content:"";position:absolute;inset:-18%;pointer-events:none;background:
+ radial-gradient(ellipse at 24% 30%,#35d6bd45 0%,transparent 37%),
+ radial-gradient(ellipse at 75% 50%,#7298ff53 0%,transparent 41%),
+ radial-gradient(ellipse at 48% 87%,#f4bb7419 0%,transparent 33%);animation:lab-aurora 12s ease-in-out infinite alternate}
+.ambient::before{opacity:.33}
+.hero-wrap{position:relative;isolation:isolate;background:linear-gradient(145deg,#081425 10%,#112943 76%,#102f42);color:var(--warm-ivory)}
+.hero-wrap::before{z-index:-2}
+.motion-grid{position:absolute;left:-38%;right:-38%;bottom:-28%;height:76%;z-index:-1;overflow:hidden;pointer-events:none;opacity:.39;transform:perspective(450px) rotateX(55deg);mask-image:linear-gradient(transparent,#000 52%,transparent)}
+.motion-grid::before{content:"";position:absolute;inset:-60px;background-image:linear-gradient(#7298ff61 1px,transparent 1px),linear-gradient(90deg,#35d6bd45 1px,transparent 1px);background-size:46px 46px;animation:lab-grid 5s linear infinite}
+.hero-stars{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.hero-stars i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--color);box-shadow:0 0 12px var(--color);opacity:.66;animation:lab-star var(--period) ease-in-out var(--delay) infinite alternate}
+.scene-frame{background:radial-gradient(ellipse at 45% 43%,#163c4d,#081425 77%)}
+.model{background:#0d2135;border-color:#35d6bd63}
+.model a{color:var(--warm-ivory)}
+.hero .button{background:var(--active-teal);border-color:var(--active-teal);color:var(--midnight)}
+.hero .eyebrow{color:var(--active-teal)}
+@keyframes lab-aurora{from{transform:translate3d(-6%,-3%,0) scale(1)}to{transform:translate3d(8%,5%,0) scale(1.14)}}
+@keyframes lab-grid{to{transform:translate3d(0,46px,0)}}
+@keyframes lab-star{from{transform:translate3d(-13px,12px,0)}to{transform:translate3d(22px,-24px,0)}}
+.motion-paused .ambient::before,.motion-paused .hero-wrap::before,.motion-paused .motion-grid::before,.motion-paused .hero-stars i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ambient::before,.hero-wrap::before,.motion-grid::before,.hero-stars i{animation:none}}
+
+/* Dark surfaces carry the cinematic palette through navigation and lab content. */
+:root{
+  color-scheme:dark;
+  --navy:var(--warm-ivory);
+  --paper:var(--midnight);
+  --white:#102438;
+  --ink:var(--warm-ivory);
+  --muted:#b2c8d9;
+  --line:#30495f;
+  --mint:#16483f;
+  --teal:var(--active-teal);
+  --red:var(--clash-coral);
+}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+header,footer{background:#0b1b2d}
+footer{max-width:none;width:100%;padding-inline:max(clamp(1rem,4vw,2.75rem),calc((100% - 1200px)/2 + clamp(1rem,4vw,2.75rem)))}
+.ambient{background:linear-gradient(150deg,#0e2135,#081425 75%)}
+.ambient::before{opacity:.26}
+.brand span,.primary,.primary:hover,.hero .button:hover{background:var(--teal);color:var(--midnight)}
+button,.button,input,select{background:#152b40;border-color:#4c687f}
+.primary,.hero .button{background:var(--teal);border-color:var(--teal);color:var(--midnight)}
+.primary:hover,.hero .button:hover{background:#79e6d4}
+button:disabled{opacity:.55;cursor:default}
+.card,.panel{box-shadow:0 9px 23px #030d1c4d}
+th,pre{background:#192f46}
+.status,.formula{background:#163045}
+tr.diff,.status.warning{background:#452f21;color:#ffe0ad}
+.trace-current{background:var(--mint)}
+.venn button{background:#10273d}
+.venn button:hover,.venn button[aria-pressed=true]{background:#16483f}
+.graph{background:#0a1b2d}
+.graph text{fill:var(--warm-ivory)}
+.graph circle{fill-opacity:.22;stroke:#73a9b5}
+:focus-visible{outline-color:var(--amber)}
+</style>
+</head>
+<body>
+<header><div class="bar shell"><a class="brand" href="#home"><span>∴</span> Campus Logic Lab</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#scholarship">Logic</a><a href="#electives">Sets &amp; relations</a><a href="#exams">Graphs</a><a href="#viva">Testing &amp; Viva</a></nav><div class="brand-controls"><button type="button" id="mode-3d">Use 2D view</button><button type="button" id="pause-motion" aria-pressed="false">Pause motion</button></div></div></header>
+<main>
+<div class="ambient" aria-hidden="true"></div>
+<noscript><div class="shell section-space">Open this HTML file in Chrome, Edge, Firefox, or Safari with JavaScript enabled to use the interactive labs.</div></noscript>
+<div id="home" data-page>
+<div class="hero-wrap"><div class="motion-grid" aria-hidden="true"></div><div class="hero-stars" aria-hidden="true"><i style="--x:12%;--y:25%;--size:3px;--period:9s;--delay:0s;--color:var(--active-teal)"></i><i style="--x:22%;--y:71%;--size:4px;--period:12s;--delay:-2s;--color:var(--electric)"></i><i style="--x:34%;--y:38%;--size:3px;--period:8s;--delay:-3s;--color:var(--amber)"></i><i style="--x:44%;--y:15%;--size:4px;--period:11s;--delay:-1s;--color:var(--active-teal)"></i><i style="--x:55%;--y:54%;--size:3px;--period:8s;--delay:-5s;--color:var(--electric)"></i><i style="--x:66%;--y:22%;--size:5px;--period:10s;--delay:-3s;--color:var(--amber)"></i><i style="--x:73%;--y:75%;--size:3px;--period:9s;--delay:-2s;--color:var(--active-teal)"></i><i style="--x:85%;--y:35%;--size:4px;--period:12s;--delay:-4s;--color:var(--electric)"></i><i style="--x:94%;--y:63%;--size:3px;--period:8s;--delay:-1s;--color:var(--amber)"></i></div><div class="hero shell">
+<div><p class="eyebrow">GE 105 · Discrete Structures</p><h1 tabindex="-1">Campus Logic Lab</h1><p class="intro">Test scholarship rules, explore shared electives, and build an exam timetable using discrete mathematics.</p>
+<div class="actions"><a class="button primary" href="#scholarship">Start with logic</a></div></div>
+<div><div class="model-grid"><article class="model"><div class="scene-frame"><canvas data-scene="home-logic" aria-label="Scholarship Rule Tester" role="img"></canvas></div><a href="#scholarship">Scholarship Rule Tester</a></article><article class="model"><div class="scene-frame"><canvas data-scene="home-sets" aria-label="Elective Match Lab" role="img"></canvas></div><a href="#electives">Elective Match Lab</a></article><article class="model"><div class="scene-frame"><canvas data-scene="home-exams" aria-label="Exam Clash Lab" role="img"></canvas></div><a href="#exams">Exam Clash Lab</a></article></div>
+<div class="model-controls"><button type="button" data-rotate="home-logic">Rotate circuit</button><button type="button" data-rotate="home-sets">Rotate sets</button><button type="button" data-rotate="home-exams">Rotate graph</button><button type="button" id="skip-intro">Skip intro</button></div>
+</div></div></div>
+<div class="shell section-space"><div><p class="eyebrow">CASPAM Website Competition · BS AI</p><h2>Choose a lab</h2><div class="cards">
+<a class="card" href="#scholarship"><span class="symbol">∧</span><h3>Scholarship Rule Tester</h3><p>Build Boolean rules and see how parentheses change the decision.</p><strong>Open logic lab</strong></a>
+<a class="card" href="#electives"><span class="symbol">∩</span><h3>Elective Match Lab</h3><p>Compare course sets and explore the relation between students.</p><strong>Open elective lab</strong></a>
+<a class="card" href="#exams"><span class="symbol">●</span><h3>Exam Clash Lab</h3><p>Turn enrolments into a conflict graph and assign exam slots.</p><strong>Open exam lab</strong></a>
+</div></div></div>
+</div>
+<section id="scholarship" data-page class="section-space" hidden>
+<div class="lab-head"><p class="eyebrow">Propositional logic</p><h2 tabindex="-1">Scholarship Rule Tester</h2><p>A proposition has a truth value. AND (∧) is true when both inputs are true. OR (∨) is true when at least one is true. NOT (¬) reverses a truth value.</p><p class="muted">A fictional scholarship office could use a written rule to review applications consistently. The eligibility criteria here are fictional.</p></div>
+<div class="two">
+<div class="panel">
+<h3>Applicant and rule</h3>
+<div class="fields"><label>GPA <input id="gpa" type="number" min="0" max="4" step="any" required></label><label>Attendance (%) <input id="attendance" type="number" min="0" max="100" step="any" required></label><label><input id="need" type="checkbox"> Financial need verified</label></div>
+<p>P means GPA ≥ 3.00 out of 4.00. Q means attendance ≥ 75%. R means financial need is verified.</p>
+<fieldset><legend>Guided rule builder</legend>
+<div class="fields"><label>Grouping <select id="group"><option value="left">(P op Q) op R</option><option value="right">P op (Q op R)</option></select></label>
+<label>First operator <select id="op1"><option value="and">AND (∧)</option><option value="or">OR (∨)</option></select></label>
+<label>Second operator <select id="op2"><option value="and">AND (∧)</option><option value="or">OR (∨)</option></select></label></div>
+<div class="fields"><label><input id="notP" type="checkbox"> NOT P</label><label><input id="notQ" type="checkbox"> NOT Q</label><label><input id="notR" type="checkbox"> NOT R</label></div>
+</fieldset>
+<div id="logic-formula" class="formula"></div><div id="logic-result" aria-live="polite"></div>
+<div class="actions"><button type="button" data-demo="logic" class="primary">Load demo</button><button type="button" data-reset="logic">Reset</button></div>
+</div>
+<div class="panel"><h3>Logic circuit</h3><div class="scene-frame"><canvas data-scene="logic" aria-label="3D logic circuit with input, gate, and result labels" role="img"></canvas><button type="button" data-rotate="logic">Rotate model</button></div><h3>Eight-row truth table</h3><p>The row matching the applicant is marked “Current.”</p><div id="logic-table" class="scroll"></div></div>
+</div>
+<div class="two" style="margin-top:1rem">
+<div class="panel"><h3>Worked example</h3><p>GPA 3.40 gives P = True. Attendance 70% gives Q = False. Without verified financial need, R = False.</p><ol><li>P ∧ Q = True ∧ False = False.</li><li>(P ∧ Q) ∨ R = False ∨ False = False.</li></ol><h3>De Morgan’s law</h3><p>Every assignment of P and Q appears below. The last two columns agree in every row, which proves the equivalence.</p><div id="proof" class="scroll"></div></div>
+<div class="panel"><h3>What if the grouping changes?</h3><p>Set GPA to 2.90, attendance to 80%, and verify financial need. Compare the two rules for F, T, T. Shaded rows are the assignments where they disagree.</p><button type="button" id="group-demo">Load F, T, T example</button><div id="comparison" class="scroll"></div></div>
+</div>
+</section>
+<section id="electives" data-page class="section-space" hidden>
+<div class="lab-head"><p class="eyebrow">Sets and relations</p><h2 tabindex="-1">Elective Match Lab</h2><p>A set contains distinct elements. A ∪ B contains courses in either set, A ∩ B contains courses in both, and A ∖ B contains courses in A only.</p><p class="muted">Advisers can use common electives to identify students who could study together.</p></div>
+<div class="two">
+<div class="panel"><h3>Elective roster</h3>
+<form id="course-form" class="actions"><label for="course-name">New course</label><input id="course-name" maxlength="30" required placeholder="e.g. Robotics"><button type="submit">Add course</button></form>
+<p id="course-message" role="status"></p><div id="course-list" class="chips"></div><p class="muted">Select a course name to remove it from the shared list and all three students.</p>
+<div id="elective-roster"></div>
+<div class="actions"><button type="button" data-demo="sets" class="primary">Load demo</button><button type="button" data-reset="sets">Reset</button></div>
+</div>
+<div class="panel"><h3>Elective volumes</h3><div class="scene-frame"><canvas data-scene="sets" aria-label="3D elective sets. Full names and counts appear in the Venn regions below." role="img"></canvas><button type="button" data-rotate="sets">Rotate model</button></div><h3>Venn diagram</h3><p>Select a region to inspect its courses.</p><div id="venn" class="venn"></div><div id="venn-detail" class="status" aria-live="polite"></div><div id="set-results"></div></div>
+</div>
+<div class="two" style="margin-top:1rem">
+<div class="panel"><h3>Relation matrix</h3><p>X ∼ Y means X ∩ Y ≠ ∅, where X and Y denote the students’ elective sets. Diagonal cells represent each student paired with themselves.</p><div id="relation" class="scroll"></div></div>
+<div class="panel"><h3>Worked example and what-if</h3><ol><li>Load the demo. A = {AI}, B = {AI, Design}, and C = {Design}.</li><li>A ∪ B = {AI, Design}. A ∩ B = {AI}. A ∖ B = ∅. B ∖ A = {Design}.</li><li>A ∼ B and B ∼ C, but A ∩ C = ∅. This counterexample disproves general transitivity.</li></ol><p>Try removing AI from A. Its intersection becomes empty and its diagonal matrix entry becomes 0.</p><p>Intersection is commutative, so the relation is always symmetric. Each diagonal entry is 1 exactly when that student has at least one elective, so reflexivity on the roster requires all three to have a nonempty set.</p></div>
+</div>
+</section>
+<section id="exams" data-page class="section-space" hidden>
+<div class="lab-head"><p class="eyebrow">Graphs and greedy colouring</p><h2 tabindex="-1">Exam Clash Lab</h2><p>A vertex represents a course. An undirected edge {u, v} means at least one student takes both distinct courses u and v. A colour represents an exam slot.</p><p class="muted">An exam office can use a conflict graph to keep shared students from having two exams at the same time.</p></div>
+<div class="two">
+<div class="panel"><h3>Enrolments and slots</h3><div id="exam-roster"></div>
+<div class="actions"><label>Available slots <select id="slot-limit"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button type="button" id="auto" class="primary">Auto-assign</button></div>
+<div id="manual" class="fields"></div><div id="exam-status" class="status" aria-live="polite"></div>
+<div class="actions"><button type="button" data-demo="exams">Load demo</button><button type="button" data-reset="exams">Reset</button></div>
+</div>
+<div class="panel"><h3>Conflict graph</h3><div class="scene-frame"><canvas data-scene="exams" aria-label="3D course graph with slot labels. Clashes are listed below." role="img"></canvas><button type="button" data-rotate="exams">Rotate model</button></div><div id="graph"></div><p class="muted">Dashed red edges mark a clash. Course slots and edge status also appear in text.</p><div id="edge-list"></div><h3>Timetable</h3><div id="timetable" class="scroll"></div></div>
+</div>
+<div class="two" style="margin-top:1rem">
+<div class="panel"><h3>Greedy assignment trace</h3>
+<div class="actions"><button type="button" id="step-start">Start step-through</button><button type="button" id="step-back" disabled>Previous</button><button type="button" id="step-next" disabled>Next</button></div>
+<p id="step-status" class="status" hidden aria-live="polite"></p><div id="trace" class="scroll" aria-live="polite"></div><p>Greedy colouring picks the lowest slot available at each step. Its result can depend on course order and can use more slots than optimal.</p></div>
+<div class="panel"><h3>Worked example and what-if</h3><ol><li>Load the demo. Logic, Graphs, and Sets form a triangle and every pair conflicts. Coding has no conflicts in the demo.</li><li>Assign Logic to slot 1. Graphs needs slot 2. Sets conflicts with both, so it cannot take either slot. Three slots work by assigning one course to each slot.</li><li>Uncheck Logic for student Noor. The Logic–Sets edge disappears. Choose two slots, then auto-assign to see a valid two-slot timetable.</li></ol><p>For a complete timetable, a clash exists exactly when some student has two courses in the same slot. Those courses form an edge. Therefore a complete timetable is clash-free exactly when every edge joins different slots.</p></div>
+</div>
+</section>
+<section id="viva" data-page class="section-space" hidden>
+<div class="lab-head"><p class="eyebrow">GE 105</p><h2 tabindex="-1">Testing &amp; Viva</h2><p>Use these checks and questions to prepare for the competition demonstration.</p></div>
+<div class="two">
+<div class="panel"><h3>Verification</h3><button type="button" id="run-tests" class="primary">Run tests</button><div id="test-results" class="scroll" aria-live="polite"></div></div>
+<div class="panel stack"><h3>Quick guide and algorithms</h3><p>Open a lab and load its demo. Read the worked example, change one input, and explain what changed. Reset clears the lab’s inputs or assignments.</p>
+<details><summary>Truth tables</summary><pre>FOR each assignment of P, Q, R
+  Apply selected negations.
+  Evaluate the expression inside parentheses.
+  Apply the outer operator and display the result.</pre></details>
+<details><summary>Set operations and relations</summary><pre>Store courses by unique identity.
+Union = identities from either set.
+Intersection = A identities also in B.
+Difference = A identities absent from B.
+FOR each student pair (X, Y)
+  Mark 1 if their intersection is nonempty.</pre></details>
+<details><summary>Conflict edges and greedy colouring</summary><pre>FOR each distinct course pair
+  Add an edge if any student takes both.
+FOR each course in the displayed order
+  Collect assigned slots of its neighbours.
+  Assign the smallest available slot, if one exists.
+  If none exists, leave the course unassigned and record it.</pre></details>
+</div></div>
+<div class="panel stack" style="margin-top:1rem"><h3>Viva practice</h3>
+<details><summary>1. Why is the De Morgan truth table a proof?</summary><p>P and Q have four possible Boolean assignments. Both sides agree in all four, so there is no assignment on which the expressions differ.</p></details>
+<details><summary>2. How do you disprove transitivity?</summary><p>Take A = {AI}, B = {AI, Design}, and C = {Design}. A shares with B and B shares with C, but A does not share with C.</p></details>
+<details><summary>3. What do vertices and edges represent?</summary><p>Courses are vertices. An edge means at least one shared student, so its endpoints must have different exam slots.</p></details>
+<details><summary>4. What does a greedy failure tell you?</summary><p>The selected order and earlier choices left a course without a slot. A different order or assignment may fit, so the failure alone does not prove impossibility.</p></details>
+<details><summary>5. Can you demonstrate a what-if change?</summary><p>Load the exam demo, select two slots, and run auto-assign. Then remove Noor’s Logic enrolment and run again. Removing the Logic–Sets edge leaves a path whose endpoints can share slot 1.</p></details>
+</div>
+</section>
+</main>
+<footer>Campus Logic Lab · GE 105 — Discrete Structures · Fictional campus data</footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[character]);
+const table = (headers, rows, classes = []) => `<table><thead><tr>${headers.map(header => `<th scope="col">${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map((row, index) => `<tr class="${classes[index] || ''}">${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const truth = value => value ? 'True' : 'False';
+const shortTruth = value => value ? 'T' : 'F';
+const bools = [false, true];
+const cases = bools.flatMap(p => bools.flatMap(q => bools.map(r => [p,q,r])));
+const defaultRule = { group:'left', first:'and', second:'or', negate:[false,false,false] };
+const applyOperator = (operator, a, b) => operator === 'and' ? a && b : a || b;
+const operatorSymbol = operator => operator === 'and' ? '∧' : '∨';
+function evaluate(rule, values) {
+  const [p,q,r] = values.map((value, i) => rule.negate[i] ? !value : value);
+  if (rule.group === 'left') {
+    const inner = applyOperator(rule.first,p,q);
+    return { inner, result:applyOperator(rule.second,inner,r), operands:[p,q,r] };
+  }
+  const inner = applyOperator(rule.second,q,r);
+  return { inner, result:applyOperator(rule.first,p,inner), operands:[p,q,r] };
+}
+function renderLogic() {
+  const rule = {
+    group:byId('group').value, first:byId('op1').value, second:byId('op2').value,
+    negate:['notP','notQ','notR'].map(id => byId(id).checked)
+  };
+  const [p,q,r] = ['P','Q','R'].map((name, i) => rule.negate[i] ? '¬' + name : name);
+  const first = operatorSymbol(rule.first);
+  const second = operatorSymbol(rule.second);
+  byId('logic-formula').textContent = rule.group === 'left'
+    ? `(${p} ${first} ${q}) ${second} ${r}` : `${p} ${first} (${q} ${second} ${r})`;
+  const inputs = [byId('gpa'),byId('attendance')];
+  const valid = inputs.every(input => input.validity.valid && Number.isFinite(input.valueAsNumber));
+  const values = valid ? [inputs[0].valueAsNumber >= 3,inputs[1].valueAsNumber >= 75,byId('need').checked] : null;
+  const evaluation = values ? evaluate(rule,values) : null;
+  updateScene("logic", {rule,labels:[p,q,r],evaluation,started:performance.now()});
+  if (evaluation) {
+    const {inner,result,operands} = evaluation;
+    const [a,b,c] = operands.map(truth);
+    const left = rule.group === 'left';
+    const steps = [
+      `P = ${truth(values[0])}, Q = ${truth(values[1])}, R = ${truth(values[2])}`,
+      left ? `${a} ${first} ${b} = ${truth(inner)}` : `${b} ${second} ${c} = ${truth(inner)}`,
+      left ? `${truth(inner)} ${second} ${c} = ${truth(result)}` : `${a} ${first} ${truth(inner)} = ${truth(result)}`
+    ];
+    byId('logic-result').innerHTML = `<div class="status"><strong>Rule result · ${truth(result)}</strong><ol>${steps.map(step => `<li>${step}</li>`).join('')}</ol></div>`;
+  } else {
+    byId('logic-result').textContent = 'Enter a GPA from 0 to 4 and attendance from 0 to 100.';
+  }
+  const current = cases.map(row => values && row.every((value, i) => value === values[i]));
+  byId('logic-table').innerHTML = table(['P','Q','R','Result','Applicant'],
+    cases.map((row,i) => [...row.map(shortTruth),truth(evaluate(rule,row).result),current[i] ? 'Current' : '']),
+    current.map(active => active ? 'active' : ''));
+}
+function loadLogic(demo) {
+  byId('gpa').value = demo ? '3.40' : '';
+  byId('attendance').value = demo ? '70' : '';
+  ['need','notP','notQ','notR'].forEach(id => byId(id).checked = false);
+  byId('group').value = 'left';
+  byId('op1').value = 'and';
+  byId('op2').value = 'or';
+  renderLogic();
+}
+['gpa','attendance','need','notP','notQ','notR','group','op1','op2'].forEach(id => byId(id).addEventListener('input',renderLogic));
+const comparison = cases.map(([p,q,r]) => [(p && q) || r,p && (q || r)]);
+byId('comparison').innerHTML = table(['P','Q','R','(P ∧ Q) ∨ R','P ∧ (Q ∨ R)'],
+  cases.map((row,i) => [...row,...comparison[i]].map(shortTruth)),
+  comparison.map(([left,right]) => left !== right ? 'diff' : ''));
+byId('proof').innerHTML = table(['P','Q','¬(P ∧ Q)','¬P ∨ ¬Q'],
+  bools.flatMap(p => bools.map(q => [p,q,!(p && q),!p || !q].map(shortTruth))));
+const intersections = (a,b) => [...a].filter(course => b.has(course));
+const difference = (a,b) => [...a].filter(course => !b.has(course));
+const shares = (a,b) => intersections(a,b).length > 0;
+const students = ['A','B','C'];
+let catalogue, electives, region, courseNumber;
+
+function checkboxes(container, names, courses, selections) {
+  byId(container).innerHTML = names.map((name,i) => `<fieldset class="checks"><legend>${escapeHtml(name)}</legend>${
+    courses.map(([id,label]) => `<label><input type="checkbox" data-student="${i}" value="${id}" ${selections[i].has(id) ? 'checked' : ''}> ${escapeHtml(label)}</label>`).join('') || 'Add a course to start.'
+  }</fieldset>`).join('');
+}
+function updateSelection(event,selections,render) {
+  const input = event.target;
+  if (input.type !== 'checkbox') return;
+  const selection = selections[Number(input.dataset.student)];
+  if (input.checked) selection.add(input.value);
+  else selection.delete(input.value);
+  render();
+}
+const displaySet = ids => ids.length ? `{ ${ids.map(id => catalogue.get(id)).join(', ')} }` : '∅';
+
+function renderSets() {
+  const [a,b] = electives;
+  const groups = [['A ∖ B',difference(a,b)],['A ∩ B',intersections(a,b)],['B ∖ A',difference(b,a)]];
+  const union = [...new Set([...a,...b])];
+  const named = groups.map(([label,ids])=>[label,ids.map(id=>catalogue.get(id))]);
+  const previous = new Map();
+  sceneData.sets?.groups.forEach(([,items],index)=>items.slice(0,5).forEach((item,i)=>{
+    previous.set(item,[(index-1)*1.52+(i%2-.5)*.39,.55-Math.floor(i/2)*.42,.01+(i%2)*.20]);
+  }));
+  updateScene("sets",{groups:named,previous,region,started:performance.now()});
+  if (!byId('venn').children.length) {
+    byId('venn').innerHTML = groups.map(([label],i) => `<button type="button" data-region="${i}">${label} <span></span></button>`).join('');
+  }
+  [...byId('venn').children].forEach((button,i) => {
+    button.setAttribute('aria-pressed',String(i === region));
+    const items = groups[i][1];
+    button.querySelector('span').textContent = `(${items.length}) · ${displaySet(items)}`;
+  });
+  const [label,ids] = groups[region];
+  byId('venn-detail').textContent = `${label} = ${displaySet(ids)}`;
+  byId('set-results').innerHTML = table(['Operation','Courses','Count'],
+    [['A ∪ B',union],...groups].map(([name,items]) => [name,displaySet(items),items.length]));
+  const rows = electives.map((student,i) => [students[i],...electives.map(peer => shares(student,peer) ? '1' : '0')]);
+  const reflexive = electives.every(student => student.size > 0);
+  const transitive = electives.every(aSet => electives.every(bSet => electives.every(cSet =>
+    !shares(aSet,bSet) || !shares(bSet,cSet) || shares(aSet,cSet))));
+  byId('relation').innerHTML = table(['Student',...students],rows) +
+    `<p class="status">Current roster · Symmetric · ${reflexive ? 'Reflexive' : 'Not reflexive'} · ${transitive ? 'Transitive' : 'Not transitive'}</p>`;
+}
+function renderCatalogue() {
+  byId('course-list').innerHTML = [...catalogue].map(([id,label]) =>
+    `<button type="button" data-remove="${id}" aria-label="Remove ${escapeHtml(label)}">${escapeHtml(label)} ×</button>`).join('');
+  checkboxes('elective-roster',students,[...catalogue],electives);
+  renderSets();
+}
+function loadSets(demo) {
+  catalogue = new Map([['ai','AI'],['design','Design'],['stats','Statistics'],['web','Web Development']]);
+  electives = (demo ? [['ai'],['ai','design'],['design']] : [[],[],[]]).map(ids => new Set(ids));
+  courseNumber = 0;
+  region = 1;
+  byId('course-name').value = '';
+  byId('course-message').textContent = '';
+  renderCatalogue();
+}
+byId('elective-roster').addEventListener('change',event => updateSelection(event,electives,renderSets));
+byId('venn').addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  region = Number(button.dataset.region);
+  renderSets();
+});
+byId('course-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const input = byId('course-name');
+  const name = input.value.trim().replace(/\s+/g,' ');
+  if (!name || [...catalogue.values()].some(label => label.toLowerCase() === name.toLowerCase())) {
+    byId('course-message').textContent = 'Enter a new, distinct elective name.';
+    return;
+  }
+  catalogue.set('course-' + ++courseNumber,name);
+  input.value = '';
+  byId('course-message').textContent = `Added ${name}.`;
+  renderCatalogue();
+});
+byId('course-list').addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const id = button.dataset.remove;
+  const label = catalogue.get(id);
+  catalogue.delete(id);
+  electives.forEach(student => student.delete(id));
+  byId('course-message').textContent = `Removed ${label} from the list and enrolments.`;
+  renderCatalogue();
+  byId('course-name').focus();
+});
+
+const examCourses = [['logic','Logic'],['graphs','Graphs'],['sets','Sets'],['code','Coding']];
+const examIds = examCourses.map(([id]) => id);
+const examNames = new Map(examCourses);
+const examStudents = ['Sara','Omar','Noor','Mina'];
+const triangleDemo = [['logic','graphs'],['graphs','sets'],['sets','logic'],['code']];
+let enrolments, assignments, trace;
+
+function edgesFor(ids, roster) {
+  return ids.flatMap((a,i) => ids.slice(i+1).filter(b =>
+    roster.some(student => student.has(a) && student.has(b))).map(b => [a,b]));
+}
+function scheduleStatus(ids,edges,slots) {
+  const clashes = edges.filter(([a,b]) => slots[a] && slots[a] === slots[b]);
+  const complete = ids.every(id => Boolean(slots[id]));
+  return {clashes,complete,valid:complete && !clashes.length};
+}
+function greedy(ids,edges,limit) {
+  const slots = {};
+  const steps = ids.map(id => {
+    const neighbours = edges.filter(edge => edge.includes(id)).map(([a,b]) => a === id ? b : a);
+    const blocked = [...new Set(neighbours.map(neighbour => slots[neighbour]).filter(Boolean))].sort((a,b) => a-b);
+    const chosen = Array.from({length:limit},(_,i) => i+1).find(slot => !blocked.includes(slot));
+    if (chosen) slots[id] = chosen;
+    return {id,blocked,chosen};
+  });
+  return { slots,steps };
+}
+const slotLimit = () => Number(byId('slot-limit').value);
+const graphPoints = [[90,60],[330,60],[90,180],[330,180]];
+const slotColours = ['#fffdf8','#b9e6d4','#d7e6fb','#f7dab8','#e4daf3'];
+let currentStep = -1;
+function renderExams() {
+  const edges = edgesFor(examIds,enrolments);
+  const {clashes,complete,valid} = scheduleStatus(examIds,edges,assignments);
+  const step = trace && currentStep >= 0 ? trace[currentStep] : null;
+  updateScene("exams",{edges,clashes,slots:assignments,current:step?.id});
+  byId('step-back').disabled = !step || currentStep === 0;
+  byId('step-next').disabled = !step || currentStep >= trace.length-1;
+  byId('step-status').hidden = !step;
+  if (step) {
+    byId('step-status').textContent = `Step ${currentStep+1} of ${trace.length} · ${examNames.get(step.id)} · Blocked slots: ${step.blocked.join(', ') || 'none'} · ${step.chosen ? 'Choose slot '+step.chosen : 'No slot available'}`;
+  }
+  [...byId('manual').querySelectorAll('select')].forEach(select => {
+    const max = slotLimit();
+    if (select.options.length !== max + 1) {
+      select.replaceChildren(new Option('Unassigned','0'),
+        ...Array.from({length:max},(_,i) => new Option(`Slot ${i+1}`,String(i+1))));
+    }
+    select.value = String(assignments[select.dataset.course] || 0);
+  });
+  byId('exam-status').textContent = valid ? 'Complete valid timetable.' :
+    `${clashes.length ? `${clashes.length} conflicting course pair(s).` : 'No clashes in assigned courses.'} ${complete ? 'All courses have slots.' : 'Timetable incomplete.'}`;
+  const index = id => examIds.indexOf(id);
+  const lines = edges.map(edge => {
+    const [a,b] = edge.map(id => graphPoints[index(id)]);
+    return `<line class="${clashes.includes(edge) ? 'clash' : ''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  }).join('');
+  const nodes = examIds.map((id,i) => {
+    const [x,y] = graphPoints[i];
+    const slot = assignments[id] || 0;
+    return `<g><circle cx="${x}" cy="${y}" r="35" fill="${slotColours[slot]}"/><text x="${x}" y="${y-3}" text-anchor="middle">${examNames.get(id)}</text><text x="${x}" y="${y+15}" text-anchor="middle">${slot ? 'Slot '+slot : '—'}</text></g>`;
+  }).join('');
+  byId('graph').innerHTML = `<svg class="graph" viewBox="0 0 420 240" role="img" aria-label="Course conflict graph. Edges and exam slots are listed below.">${lines}${nodes}</svg>`;
+  byId('edge-list').textContent = edges.length ? edges.map(edge =>
+    edge.map(id => examNames.get(id)).join(' ↔ ') + (clashes.includes(edge) ? ' (clash)' : '')).join(' · ') : 'No conflict edges.';
+  byId('timetable').innerHTML = table(['Course','Slot','Status'],
+    examIds.map(id => [examNames.get(id),assignments[id] || '—',clashes.some(edge => edge.includes(id)) ? 'Clash' : assignments[id] ? 'Assigned' : 'Unassigned']));
+  if (trace) {
+    byId('trace').innerHTML = table(['Step','Course','Blocked slots','Choice'],
+      trace.map(({id,blocked,chosen},i) => [i+1,examNames.get(id),blocked.join(', ') || 'None',chosen || 'No slot']),
+      trace.map((_,i)=>step && i === currentStep ? 'trace-current' : '')) +
+      ((!step || currentStep === trace.length-1) && trace.some(item => !item.chosen) ? '<p class="status warning">This greedy attempt could not produce a complete schedule within the chosen limit.</p>' : '');
+  } else {
+    byId('trace').textContent = 'Select Auto-assign to see the course order and slot decisions.';
+  }
+}
+function loadExams(demo) {
+  enrolments = (demo ? triangleDemo : [[],[],[],[]]).map(ids => new Set(ids));
+  assignments = demo ? {logic:1,graphs:1,sets:3,code:2} : {};
+  trace = null;
+  currentStep = -1;
+  byId('slot-limit').value = '3';
+  checkboxes('exam-roster',examStudents,examCourses,enrolments);
+  renderExams();
+}
+byId('manual').innerHTML = examCourses.map(([id,label]) =>
+  `<label>${label} <select data-course="${id}"></select></label>`).join('');
+byId('exam-roster').addEventListener('change',event => updateSelection(event,enrolments,() => {
+  trace = null;
+  currentStep = -1;
+  renderExams();
+}));
+byId('slot-limit').addEventListener('change',() => {
+  examIds.filter(id => assignments[id] > slotLimit()).forEach(id => delete assignments[id]);
+  trace = null;
+  currentStep = -1;
+  renderExams();
+});
+byId('manual').addEventListener('change',event => {
+  assignments[event.target.dataset.course] = Number(event.target.value);
+  trace = null;
+  currentStep = -1;
+  renderExams();
+});
+byId('auto').addEventListener('click',() => {
+  const result = greedy(examIds,edgesFor(examIds,enrolments),slotLimit());
+  assignments = result.slots;
+  trace = result.steps;
+  currentStep = -1;
+  renderExams();
+});
+function showGreedyStep(index) {
+  currentStep = index;
+  assignments = Object.fromEntries(trace.slice(0,index+1).filter(step=>step.chosen).map(step=>[step.id,step.chosen]));
+  renderExams();
+}
+byId('step-start').addEventListener('click',()=>{
+  trace = greedy(examIds,edgesFor(examIds,enrolments),slotLimit()).steps;
+  showGreedyStep(0);
+});
+byId('step-back').addEventListener('click',()=>showGreedyStep(currentStep-1));
+byId('step-next').addEventListener('click',()=>showGreedyStep(currentStep+1));
+function runTests() {
+  const triangle = examIds.slice(0,3);
+  const edges = edgesFor(triangle,triangleDemo.map(items => new Set(items)));
+  const three = greedy(triangle,edges,3);
+  const options = [1,2];
+  const twoSlotAssignments = options.flatMap(logic =>
+    options.flatMap(graphs => options.map(sets => ({logic,graphs,sets}))));
+  const a = new Set(['AI']);
+  const b = new Set(['AI','Design']);
+  const c = new Set(['Design']);
+  const regrouped = {...defaultRule,group:'right'};
+  return [
+    ['Default rule for T, F, F', 'False', !evaluate(defaultRule,[true,false,false]).result],
+    ['Grouped rules for F, T, T', 'True, then False', evaluate(defaultRule,[false,true,true]).result && !evaluate(regrouped,[false,true,true]).result],
+    ['Empty set intersection', '∅', intersections(new Set(),a).length === 0],
+    ['AI / Design relation', 'A ∼ B and B ∼ C, but A ≁ C', shares(a,b) && shares(b,c) && !shares(a,c)],
+    ['Two connected courses in slot 1', 'One clash', scheduleStatus(triangle,edges,{logic:1,graphs:1}).clashes.length === 1],
+    ['Triangle with three slots', 'Complete valid timetable', edges.length === 3 && scheduleStatus(triangle,edges,three.slots).valid],
+    ['Triangle with two slots', 'All eight complete assignments clash', edges.length === 3 && twoSlotAssignments.every(slots => !scheduleStatus(triangle,edges,slots).valid)],
+    ['An unassigned course', 'Incomplete even with zero clashes', (() => {
+      const status = scheduleStatus(triangle,edges,{logic:1,graphs:2});
+      return !status.complete && !status.valid && status.clashes.length === 0;
+    })()]
+  ];
+}
+byId('run-tests').addEventListener('click',() => {
+  const results = runTests();
+  const passed = results.filter(([, ,success]) => success).length;
+  byId('test-results').innerHTML = `<p class="status">${passed} of ${results.length} passed</p>` +
+    table(['Check','Expected','Result'],results.map(([name,expected,success]) => [name,expected,success ? 'Pass' : 'Fail']));
+});
+
+byId('group-demo').addEventListener('click', () => {
+  loadLogic(true);
+  byId('gpa').value = '2.90';
+  byId('attendance').value = '80';
+  byId('need').checked = true;
+  renderLogic();
+  byId('group').focus();
+});
+// The canvas renders procedural geometry using perspective and depth in software.
+// All mathematical state remains in the existing lab renderers.
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const views = new Map();
+const sceneData = {};
+const mint = '#35D6BD', blue = '#7298FF', gold = '#F4BB74', coral = '#FF7770';
+let activePage = 'home';
+let frame = 0;
+let motionPaused = false;
+let pausedAt = 0;
+let pausedDuration = 0;
+const sceneVisibility = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const view = views.get(entry.target.dataset.scene);
+    if (view) view.inViewport = entry.isIntersecting;
+  });
+  invalidate();
+});
+let flat = new URLSearchParams(location.search).has('2d');
+let introStarted = performance.now();
+const finishIntro = () => {
+  introStarted = -Infinity;
+  byId('skip-intro').hidden = true;
+};
+function updateScene(name, data) {
+  sceneData[name] = data;
+  invalidate();
+}
+function invalidate() {
+  if (!flat && !document.hidden && !frame) frame = requestAnimationFrame(drawScenes);
+}
+function drawScenes(now) {
+  frame = 0;
+  let animating = false;
+  const idleEnabled = !motionPaused && !reduceMotion.matches;
+  const seconds = reduceMotion.matches ? 0 : ((motionPaused ? pausedAt : now)-pausedDuration)/1000;
+  for (const view of views.values()) {
+    if (view.page !== activePage || !view.inViewport || !view.canvas.clientWidth) continue;
+    const entrance = activePage === 'home' ? Math.max(0, 1 - (now - introStarted) / 1300) : 0;
+    const time = motionPaused || reduceMotion.matches ? Infinity : now;
+    const reveal = Number.isFinite(time) ? entrance : 0;
+    const metrics = view.canvas.getBoundingClientRect();
+    const ratio = Math.min(devicePixelRatio || 1, 1.6);
+    const width = metrics.width;
+    const height = metrics.height;
+    const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
+    if (view.canvas.width !== pixelWidth || view.canvas.height !== pixelHeight) {
+      view.canvas.width = pixelWidth;
+      view.canvas.height = pixelHeight;
+    }
+    const ctx = view.ctx;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    const scene = buildScene(view.kind, time);
+    const phase = seconds * .95 + view.phase;
+    const easedReveal = reveal * reveal * (3-2*reveal);
+    const yaw = view.yaw + easedReveal * .85 + Math.sin(phase) * .47;
+    const pitch = view.pitch - easedReveal * .22 + Math.sin(phase*.66) * .12;
+    const drift = Math.sin(phase*.87) * .17;
+    const scale = Math.min(width / scene.span, height / 3.5) * (1 - .2 * reveal);
+    const project = ([x,y,z]) => {
+      const horizontal = x * Math.cos(yaw) - z * Math.sin(yaw);
+      const depth = x * Math.sin(yaw) + z * Math.cos(yaw);
+      const vertical = y * Math.cos(pitch) - depth * Math.sin(pitch);
+      const far = y * Math.sin(pitch) + depth * Math.cos(pitch);
+      const zoom = 8 / (8 + far);
+      return [width / 2 + horizontal * scale * zoom, height / 2 - (vertical + drift) * scale * zoom, far, zoom];
+    };
+    drawScene(ctx, scene, project, scale);
+    animating ||= idleEnabled || reveal > 0 || (Number.isFinite(time) && scene.animating);
+  }
+  if (activePage === 'home' && now - introStarted >= 1300) finishIntro();
+  if (animating) invalidate();
+}
+function buildScene(kind, now) {
+  const nodes = [], edges = [];
+  let animating = false;
+  const point = (position, radius, color, label = '', subtitle = '', glass = false) => {
+    const node = {position, radius, color, label, subtitle, glass};
+    nodes.push(node);
+    return node;
+  };
+  const wire = (a,b,color = '#507991',dash = false) => edges.push({a:a.position,b:b.position,color,dash});
+  if (kind.includes('logic')) {
+    const data = kind === 'logic' ? sceneData.logic : null;
+    const labels = data?.labels || ['P','Q','R'];
+    const left = data?.rule.group !== 'right';
+    const evaluation = data?.evaluation;
+    const color = value => value == null ? blue : value ? mint : gold;
+    const inputs = labels.map((label,i) => point([-2.7,1-i,-.15 + i*.16],.26,
+      color(evaluation?.operands[i]),label,evaluation ? truth(evaluation.operands[i]) : ''));
+    const a = point([-.9,left ? .5 : -.5,.18],.34,color(evaluation?.inner),
+      data ? operatorSymbol(left ? data.rule.first : data.rule.second) : '∧',evaluation ? truth(evaluation.inner) : '');
+    const b = point([.85,0,-.25],.34,color(evaluation?.result),
+      data ? operatorSymbol(left ? data.rule.second : data.rule.first) : '∨');
+    const result = point([2.52,0,.14],.3,color(evaluation?.result),'Result',evaluation ? truth(evaluation.result) : '');
+    const route = [[inputs[left?0:1],a],[inputs[left?1:2],a],[a,b],[inputs[left?2:0],b],[b,result]];
+    route.forEach(([from,to]) => wire(from,to));
+    const elapsed = now - (data?.started ?? -Infinity);
+    if (evaluation && elapsed < 960) {
+      animating = true;
+      route.forEach(([from,to], index) => {
+        const stage = index < 2 ? 0 : index < 4 ? 1 : 2;
+        const t = (elapsed - stage * 320) / 320;
+        if (t >= 0 && t <= 1) point(from.position.map((value,i) => value + (to.position[i]-value)*t),.09,'#effff8');
+      });
+    }
+  } else if (kind.includes('sets')) {
+    point([-.88,0,.05],1.49,mint,'A','',true);
+    point([.88,0,.12],1.49,blue,'B','',true);
+    const data = kind === 'sets' ? sceneData.sets : null;
+    const groups = data?.groups || [['A only',['Design']],['Shared',['Logic']],['B only',['AI']]];
+    groups.forEach(([label, items], index) => {
+      const x = (index-1)*1.52;
+      point([x,-1.17,-.4],index === data?.region ? .18 : .12,index === 1 ? gold : index === 0 ? mint : blue,
+        data ? String(items.length) : '',data ? label : '');
+      items.slice(0,5).forEach((item,i) => {
+        const target = [x+(i%2-.5)*.39,.55-Math.floor(i/2)*.42,.01+(i%2)*.20];
+        const from = data?.previous.get(item);
+        const elapsed = now - (data?.started ?? -Infinity);
+        const progress = from ? Math.min(1,Math.max(0,elapsed/460)) : 1;
+        animating ||= progress < 1;
+        const position = target.map((value,k) => value + ((from?.[k] ?? value)-value)*(1-progress)**3);
+        const short = item.length > 8 ? item.slice(0,7)+'…' : item;
+        point(position,.095,index === 1 ? gold : index === 0 ? mint : blue, data ? short : '');
+      });
+    });
+  } else {
+    const data = kind === 'exams' ? sceneData.exams : null;
+    const positions = [[-1.53,.91,.25],[1.38,.83,-.52],[-1.13,-.84,-.52],[1.54,-.77,.68]];
+    const ids = ['logic','graphs','sets','code'];
+    const names = ['Logic','Graphs','Sets','Coding'];
+    const colors = [blue,mint,blue,gold,'#c8a2fa'];
+    const vertices = ids.map((id,i) => {
+      const slot = data?.slots[id];
+      return point(positions[i],data?.current === id ? .36 : .27,colors[slot || 0],
+        data ? names[i] : '',data ? slot ? 'Slot '+slot : 'Unassigned' : '');
+    });
+    const links = data?.edges || [['logic','graphs'],['graphs','sets'],['logic','sets'],['sets','code']];
+    links.forEach(edge => {
+      const clash = data?.clashes.includes(edge);
+      wire(...edge.map(id => vertices[ids.indexOf(id)]),clash ? coral : '#6ea1b4',clash);
+    });
+  }
+  return {nodes, edges, span:kind.includes('logic') ? 6.7 : 5.3, animating};
+}
+function drawScene(ctx, scene, project, scale) {
+  ctx.lineWidth = 1;
+  for (let i=-5;i<=5;i++) {
+    const line = (a,b) => {
+      const [x,y] = project(a), [endX,endY] = project(b);
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(endX,endY); ctx.stroke();
+    };
+    ctx.strokeStyle = '#81cbbc1c';
+    line([i*.65,-1.48,-3],[i*.65,-1.48,3]);
+    line([-3,-1.48,i*.65],[3,-1.48,i*.65]);
+  }
+  function sphere(node) {
+    const [x,y,,zoom] = project(node.position);
+    const r = node.radius * scale * zoom;
+    const gradient = ctx.createRadialGradient(x-r*.28,y-r*.31,r*.08,x,y,r);
+    gradient.addColorStop(0,node.glass ? node.color+'48' : '#effffb');
+    gradient.addColorStop(.54,node.glass ? node.color+'17' : node.color);
+    gradient.addColorStop(1,node.glass ? node.color+'50' : '#17374d');
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = gradient; ctx.fill();
+    ctx.strokeStyle = node.glass ? node.color+'9a' : node.color;
+    ctx.lineWidth = node.glass ? 1 : 1.5; ctx.stroke();
+    if (node.glass) {
+      ctx.beginPath(); ctx.ellipse(x,y,r*.90,r*.32,-.36,0,Math.PI*2);
+      ctx.strokeStyle = node.color+'45'; ctx.stroke();
+    }
+  }
+  const sorted = [...scene.nodes].sort((a,b) => project(b.position)[2]-project(a.position)[2]);
+  sorted.filter(node => node.glass).forEach(sphere);
+  scene.edges.forEach(edge => {
+    const [x1,y1] = project(edge.a), [x2,y2] = project(edge.b);
+    ctx.strokeStyle = edge.color; ctx.lineWidth = edge.dash ? 2.8 : 1.8;
+    ctx.setLineDash(edge.dash ? [6,5] : []);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  sorted.filter(node => !node.glass).forEach(sphere);
+  ctx.textAlign = 'center';
+  sorted.forEach(node => {
+    if (!node.label) return;
+    const [x,y,,zoom] = project(node.position);
+    const top = node.glass ? y-node.radius*scale*zoom*.73 : y + node.radius*scale*zoom + 13;
+    ctx.font = '700 12px system-ui'; ctx.fillStyle = '#f5fbff';
+    ctx.strokeStyle = '#0c2031'; ctx.lineWidth = 3;
+    ctx.strokeText(node.label,x,top); ctx.fillText(node.label,x,top);
+    ctx.font = '600 10px system-ui'; ctx.fillStyle = node.color;
+    if (node.subtitle) {
+      ctx.strokeText(node.subtitle,x,top+13); ctx.fillText(node.subtitle,x,top+13);
+    }
+  });
+}
+document.querySelectorAll('[data-scene]').forEach(canvas => {
+  let ctx;
+  try { ctx = canvas.getContext('2d'); } catch {}
+  if (!ctx) return;
+  const view = {canvas,ctx,kind:canvas.dataset.scene,page:canvas.closest('[data-page]').id,yaw:.12,pitch:.19,phase:views.size*Math.PI/3,inViewport:false};
+  views.set(view.kind,view);
+  sceneVisibility.observe(canvas);
+  let drag, dragged;
+  canvas.addEventListener('pointerdown',event => {
+    drag = [event.clientX,event.clientY];
+    dragged = false;
+  });
+  canvas.addEventListener('pointermove',event => {
+    if (!drag) return;
+    if (Math.hypot(event.clientX-drag[0],event.clientY-drag[1]) > 1) dragged = true;
+    view.yaw += (event.clientX-drag[0])*.009;
+    view.pitch = Math.max(-.75,Math.min(.75,view.pitch+(event.clientY-drag[1])*.008));
+    drag = [event.clientX,event.clientY];
+    finishIntro(); invalidate();
+  });
+  if (view.page === 'home') canvas.addEventListener('click',()=>{
+    if (!dragged) canvas.closest('.model').querySelector('a').click();
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(event => canvas.addEventListener(event,()=>{drag=null;}));
+});
+function sync3D() {
+  document.querySelectorAll('.scene-frame').forEach(wrapper => {
+    wrapper.hidden = flat || !views.has(wrapper.querySelector('canvas').dataset.scene);
+  });
+  document.querySelectorAll('[data-rotate]').forEach(button=>{
+    button.hidden = flat || !views.has(button.dataset.rotate);
+  });
+  byId('mode-3d').textContent = flat ? 'Enable 3D' : 'Use 2D view';
+  byId('mode-3d').disabled = !views.size;
+  byId('mode-3d').setAttribute('aria-pressed',String(flat));
+  byId('pause-motion').disabled = reduceMotion.matches;
+  if (flat || reduceMotion.matches || !views.size) finishIntro();
+  invalidate();
+}
+byId('mode-3d').addEventListener('click',()=>{flat=!flat; sync3D();});
+byId('pause-motion').addEventListener('click',()=>{
+  const now = performance.now();
+  if (motionPaused) pausedDuration += now-pausedAt;
+  else pausedAt = now;
+  motionPaused = !motionPaused;
+  document.documentElement.classList.toggle('motion-paused',motionPaused);
+  byId('pause-motion').textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  byId('pause-motion').setAttribute('aria-pressed',String(motionPaused));
+  finishIntro(); invalidate();
+});
+byId('skip-intro').addEventListener('click',()=>{finishIntro(); invalidate();});
+document.querySelectorAll('[data-rotate]').forEach(button=>button.addEventListener('click',()=>{
+  const view = views.get(button.dataset.rotate);
+  if (view) { view.yaw += Math.PI/7; finishIntro(); invalidate(); }
+}));
+reduceMotion.addEventListener('change',sync3D);
+window.addEventListener('resize',invalidate);
+document.addEventListener('visibilitychange',invalidate);
+sync3D();
+
+
+const labs = {logic:loadLogic,sets:loadSets,exams:loadExams};
+document.querySelectorAll('[data-demo],[data-reset]').forEach(button => {
+  button.addEventListener('click',() => labs[button.dataset.demo || button.dataset.reset](Boolean(button.dataset.demo)));
+});
+Object.values(labs).forEach(load => load(true));
+
+function navigate(moveFocus) {
+  const requested = location.hash.slice(1);
+  const active = ['home','scholarship','electives','exams','viva'].includes(requested) ? requested : 'home';
+  document.querySelectorAll('[data-page]').forEach(page => page.hidden = page.id !== active);
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  activePage = active;
+  invalidate();
+  if (moveFocus) {
+    window.scrollTo(0,0);
+    byId(active).querySelector('h1, h2').focus({preventScroll:true});
+  }
+}
+window.addEventListener('hashchange',() => navigate(true));
+navigate(false);
+</script>
+</body>
+</html>
